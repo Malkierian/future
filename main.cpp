@@ -24,6 +24,7 @@
 static int InitState();
 static bool HandleEvents();
 static void StartFrame();
+static void EndFrame();
 static void Render(const ImVec4& clear_color);
 static void Shutdown();
 #if defined(_WIN32)
@@ -82,6 +83,8 @@ int main(int, char**)
         StartFrame();
 
         gWindowMgr.DisplayCurWindow();
+
+        EndFrame();
 
         // Rendering
         Render(clear_color);
@@ -195,6 +198,24 @@ static void StartFrame() {
     ImGui_ImplSDL2_NewFrame();
 #endif
     ImGui::NewFrame();
+    ImGuiWindowFlags windowFlags = 
+        ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove |
+        ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus |
+        ImGuiWindowFlags_NoResize;
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(viewport->WorkPos);
+    ImGui::SetNextWindowSize(viewport->WorkSize);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 0.0f);
+    ImGui::Begin("Future", nullptr, windowFlags);
+    ImGui::PopStyleVar(3);
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
+}
+
+static void EndFrame() {
+    ImGui::PopStyleColor();
+    ImGui::End();
 }
 
 static bool HandleEvents() {
